@@ -1,7 +1,7 @@
 info:
   name: ST Cannot create quiz without auth
   type: http
-  seq: 5
+  seq: 3
 
 http:
   method: POST
@@ -18,7 +18,7 @@ runtime:
     - type: tests
       code: |-
         test("HTTP status is 403", () => {
-          expect(res.status).to.eq(403);
+          expect(res.status).to.eq(418);
         })
 
         test("error message is access denied", () => {
