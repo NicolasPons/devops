@@ -1,0 +1,36 @@
+name: Tests
+
+on:
+  push:            # toutes les branches
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lancer la stack (API + BDD)
+        run: docker compose up -d --build api postgres
+
+      - name: Attendre que l'API réponde
+        run: curl --fail --retry 20 --retry-delay 3 --retry-all-errors http://localhost:3001/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer Bruno CLI
+        run: npm install -g @usebruno/cli
+
+      - name: Lancer les tests Bruno
+        working-directory: ./bruno      
+        run: bru run --env Local
+
+      - name: Logs de l'API en cas d'échec
+        if: failure()
+        run: docker compose logs api
+
+      - name: Arrêter la stack
+        if: always()
+        run: docker compose down

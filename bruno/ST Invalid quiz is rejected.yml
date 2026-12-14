@@ -12,6 +12,9 @@ http:
       {
         "title": "abc"
       }
+  auth:
+    type: bearer
+    token: "{{user1token}}"
 
 runtime:
   scripts:
