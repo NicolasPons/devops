@@ -1,0 +1,38 @@
+services:
+  web:
+    image: ghcr.io/nicolaspons/quiz-web:latest
+    ports:
+      - "3000:80"
+    environment:
+      - API_URL=http://host.docker.internal:3001
+    extra_hosts:
+      - "host.docker.internal:host-gateway" 
+    networks:
+      - front
+    depends_on:
+      - api
+
+  api:
+    image: ghcr.io/nicolaspons/quiz-api:latest
+    ports:
+      - "3001:3000"
+    environment:
+      - DB_HOST=postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_PASSWORD: supersecret
+    # ports:
+    #  - "5432:5432" # needed to use dbeaver or pgadmin, but not needed for the api to connect to the database
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  front:
